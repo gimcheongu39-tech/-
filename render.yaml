@@ -3,7 +3,7 @@ services:
     name: investment-master
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && if [ "$ENABLE_KRX" = "1" ]; then pip install -r requirements-optional.txt; fi
     startCommand: uvicorn webapp:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /health
     envVars:
