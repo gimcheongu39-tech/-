@@ -47,7 +47,7 @@ def fetch_index(name,start,end):
             c=c[~c.index.duplicated(keep='last')].loc[:str(end)]
             c=c[(c>0)&np.isfinite(c)]
             if len(c)<21:continue
-            return {'name':name,'value':float(c.iloc[-1]),'change':float((c.iloc[-1]/c.iloc[-2]-1)*100),'r5':float((c.iloc[-1]/c.iloc[-6]-1)*100),'r20':float((c.iloc[-1]/c.iloc[-21]-1)*100),'date':str(c.index[-1].date()),'source':src,'series':records(c.rename('Close').reset_index(names='date'))}
+            return {'name':name,'value':float(c.iloc[-1]),'change':float((c.iloc[-1]/c.iloc[-2]-1)*100),'r5':float((c.iloc[-1]/c.iloc[-6]-1)*100),'r20':float((c.iloc[-1]/c.iloc[-21]-1)*100),'date':str(c.index[-1].date()),'source':src,'series':records(c.rename('Close').to_frame().reset_index(names='date'))}
         except Exception:pass
     return None
 
