@@ -205,7 +205,7 @@ window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(name
 async function init(){
  page=names[location.hash.slice(1)]?location.hash.slice(1):'home';render();
  if(preview){notify('웹사이트 디자인 미리보기 · 실제 시세 및 회원 계정은 서버 배포 후 연결됩니다. 가상 시세는 사용하지 않습니다.');return;}
- try{const a=await api('me');me=a.user;inviteRequired=a.inviteRequired;dataEnabled=a.dataEnabled;hosted=a.hosted;render();if(!dataEnabled)notify('데이터 재배포 권한 확인 전에는 서버의 실제 시세 수집을 중지합니다.');if(me){await refreshState(true);if(page==='portfolio')refreshQuotes()}else if(dataEnabled)notify('회원가입 또는 로그인 후 실제 분석을 이용할 수 있습니다.')}catch(e){notify(e.message)}
+ try{const a=await api('me');me=a.user;inviteRequired=a.inviteRequired;dataEnabled=a.dataEnabled;hosted=a.hosted;render();if(a.temporaryBeta){const f=document.createElement('p');f.className='notice';f.textContent='임시 테스트 모드: 계정·관심종목·분석 기록은 재시작이나 재배포 시 사라질 수 있습니다. 실제 개인정보 및 투자 내역은 입력하지 마세요.';document.querySelector('main').insertBefore(f,$('content'));}if(!dataEnabled)notify('데이터 재배포 권한 확인 전에는 서버의 실제 시세 수집을 중지합니다.');if(me){await refreshState(true);if(page==='portfolio')refreshQuotes()}else if(dataEnabled)notify('회원가입 또는 로그인 후 실제 분석을 이용할 수 있습니다.')}catch(e){notify(e.message)}
 }
 if(!preview)setInterval(()=>{if(document.visibilityState==='visible'){refreshState();if(page==='portfolio')refreshQuotes()}},30000);
 init();
