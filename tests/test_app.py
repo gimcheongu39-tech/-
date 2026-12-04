@@ -68,3 +68,12 @@ def test_profile_isolation_and_missing_prices():
         assert a.get("/api/me").json()["user"]["profile"]["cash"]==1000
         assert a.post("/api/logout",headers=headers).status_code==200
         assert a.get("/api/state").status_code==401
+
+def test_index_history_without_volume():
+    import datetime as dt
+    from data_engine import fetch_index
+    sample=pd.DataFrame({"Close":np.arange(100.,130.)},index=pd.bdate_range("2025-01-01",periods=30))
+    with patch("data_engine.fdr_read",return_value=sample):
+        r=fetch_index("KOSPI",dt.date(2025,1,1),dt.date(2025,3,1))
+    assert r["value"]==129 and r["source"]=="FinanceDataReader"
+    assert len(r["series"])==30
