@@ -33,7 +33,7 @@ function metrics(){
 }
 function policyCard(){
  const p=d().policy;
- return '<div class="panel market-policy"><div class="policy-left"><div class="row"><span class="eyebrow">오늘의 시장 판단</span><span class="pill green">'+(profile().mode==='auto'?'자동 검색':'직접 설정')+'</span></div><div class="state">'+esc(p.state)+'</div>'+((p.reasons||[]).length?p.reasons.map(x=>'<p>'+esc(x)+'</p>').join(''):'<p>코스피, 국내외 경제와 위험 신호를 분석합니다.</p>')+'<p>'+(p.allow?'조건에 맞는 기업을 탐색합니다.':'자료가 부족하거나 위험이 크면 신규 후보 추천을 보류합니다.')+'</p></div><div class="policy-right"><div class="row"><h3>오늘 어떤 기업을 찾나요?</h3>'+btn('설정','data-go="settings"')+'</div>'+((p.conditions||[]).length?'<ul>'+p.conditions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>실제 시장 데이터 확보 후 검색 기준을 자동으로 결정합니다.</p>')+'<details><summary>기준을 정한 이유 · 전문 지표</summary><p>'+esc(p.note)+'</p><p>점수는 상승 확률이 아닙니다. 뉴스는 제목 키워드 분석이며 생성형 AI 및 기사 사실 검증과는 다릅니다.</p></details></div></div>';
+ return '<div class="panel market-policy"><div class="policy-left"><div class="row"><span class="eyebrow">오늘의 시장 판단</span><span class="pill green">'+(profile().mode==='auto'?'자동 검색':'직접 설정')+'</span></div><div class="state">'+esc(p.state)+'</div>'+((p.reasons||[]).length?p.reasons.map(x=>'<p>'+esc(x)+'</p>').join(''):'<p>코스피, 국내외 경제와 위험 신호를 분석합니다.</p>')+'<p>'+(p.allow?'조건에 맞는 기업을 탐색합니다.':'자료가 부족하거나 위험이 크면 신규 후보 추천을 보류합니다.')+'</p></div><div class="policy-right"><div class="row"><h3>오늘 어떤 기업을 찾나요?</h3>'+btn('설정','data-go="settings"')+'</div>'+((p.conditions||[]).length?'<ul>'+p.conditions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>실제 시장 데이터 확보 후 검색 기준을 자동으로 결정합니다.</p>')+'<details><summary>기준을 정한 이유 · 전문 지표</summary><p>'+esc(p.note)+'</p><p>점수는 상승 확률이 아닙니다. 기본 뉴스 분석은 제목 키워드 기반입니다. 선택 AI 브리핑도 기사 사실 검증은 아닙니다.</p></details></div></div>';
 }
 function stockCard(r,i){
  const saved=profile().watch.includes(r.code),entry=r.entry?fmt(r.entry[0])+'~'+won(r.entry[1])+' (20일 평균 부근)':'평균 가격 조건 미충족';
@@ -50,10 +50,10 @@ function themesCard(all=false){
 function article(n){return '<div class="article"><a href="'+safeLink(n.url)+'" target="_blank" rel="noopener noreferrer">'+esc(n.title)+' ↗</a><p class="small">'+esc(n.source)+' · '+ds(n.date)+' · '+esc(n.themes||'미분류')+' · '+esc(n.tone||'')+'</p></div>'}
 function home(){
  const a=d();
- return intro('MARKET OVERVIEW','오늘의 투자 리서치','시장의 변화를 빠르게 포착하고, 투자 기회를 발견하세요.')+metrics()+policyCard()+section('오늘의 추천 기업',a.marketDate?a.marketDate+' 종가 · 실제 자료 '+a.coverage.valid+'/'+a.coverage.count:'실제 데이터 수집 후 표시 · 최대 10개',btn('기업 더 보기 →','data-go="stocks"'))+'<div class="dashboard"><div class="stack">'+(a.candidates.length?a.candidates.slice(0,5).map(stockCard).join(''):noCandidates())+'</div><aside class="stack">'+themesCard()+panel('주요 뉴스',a.news.length?a.news.slice(0,4).map(article).join(''):empty('뉴스 수집 대기','기사 제목, 발행일, 원문 링크를 제공합니다.','≡'),btn('전체','data-go="news"'))+'</aside></div>';
+ return intro('MARKET OVERVIEW','오늘의 투자 리서치','시장의 변화를 빠르게 포착하고, 투자 기회를 발견하세요.')+metrics()+policyCard()+(a.ai?panel('AI 시장 브리핑','<p>'+esc(a.ai.text)+'</p><p class="small">'+ds(a.ai.time)+' · '+esc(a.ai.source)+' · 기사 본문 미검증</p>'):'')+section('오늘의 추천 기업',a.marketDate?a.marketDate+' 종가 · 실제 자료 '+a.coverage.valid+'/'+a.coverage.count:'실제 데이터 수집 후 표시 · 최대 10개',btn('기업 더 보기 →','data-go="stocks"'))+'<div class="dashboard"><div class="stack">'+(a.candidates.length?a.candidates.slice(0,5).map(stockCard).join(''):noCandidates())+'</div><aside class="stack">'+themesCard()+panel('주요 뉴스',a.news.length?a.news.slice(0,4).map(article).join(''):empty('뉴스 수집 대기','기사 제목, 발행일, 원문 링크를 제공합니다.','≡'),btn('전체','data-go="news"'))+'</aside></div>';
 }
 function stocks(){
- const a=d(),cats=[['all','AI 종합'],['leader','대장주 후보'],['follower','후발주 후보'],['pullback','평균 가격 부근'],['breakout','상승 추세'],['watch','관심 기업']];let list=a.candidates;
+ const a=d(),cats=[['all','종합 후보'],['leader','대장주 후보'],['follower','후발주 후보'],['pullback','평균 가격 부근'],['breakout','상승 추세'],['watch','관심 기업']];let list=a.candidates;
  if(category==='leader')list=list.filter(x=>x.kind==='대장주 후보');
  if(category==='follower')list=list.filter(x=>x.kind==='후발주 후보');
  if(category==='pullback')list=list.filter(x=>x.status.includes('눌림'));
