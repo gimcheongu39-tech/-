@@ -21,6 +21,8 @@ sessions=Table('radar_sessions',meta,Column('token',String(64),primary_key=True)
 store=Table('radar_store',meta,Column('key',String(100),primary_key=True),Column('value',Text,nullable=False))
 HOSTED=os.getenv('RADAR_HOSTED')=='1';ALLOW=os.getenv('DATA_USE_APPROVED')=='1';INVITE=os.getenv('RADAR_INVITE_CODE','');ENABLE=os.getenv('RADAR_DISABLE_WORKER')!='1'
 DATA_ENABLED=not HOSTED or ALLOW
+# Explicit opt-in for disposable, invite-only hosted testing. Never a persistent database.
+TEMPORARY_BETA=HOSTED and DB.startswith('sqlite') and os.getenv('RADAR_PERSISTENT_DISK')!='1' and os.getenv('RADAR_EPHEMERAL_BETA')=='1'
 lock=threading.RLock()
 def loads(x,default=None):
     try:return json.loads(x)
@@ -93,7 +95,8 @@ class Worker:
 worker=Worker()
 @asynccontextmanager
 async def lifespan(app):
-    if HOSTED and DB.startswith('sqlite') and os.getenv('RADAR_PERSISTENT_DISK')!='1':raise RuntimeError('Hosted accounts require persistent DATABASE_URL or configured disk')
+    if HOSTED and DB.startswith('sqlite') and os.getenv('RADAR_PERSISTENT_DISK')!='1' and not TEMPORARY_BETA:raise RuntimeError('Hosted accounts require persistent DATABASE_URL or configured disk')
+    if TEMPORARY_BETA:print('WARNING: temporary beta storage; accounts and analysis can disappear on restart or redeploy.',flush=True)
     if HOSTED and not INVITE:raise RuntimeError('Set RADAR_INVITE_CODE for private beta')
     meta.create_all(engine)
     if DATA_ENABLED and ENABLE:worker.start()
@@ -144,7 +147,7 @@ def session(uid):
     res=JSONResponse({'ok':True});res.set_cookie('radar_session',token,max_age=7*86400,httponly=True,secure=HOSTED,samesite='strict',path='/');return res
 @app.get('/api/me')
 def me(req:Request):
-    u=get_user(req);return {'user':{'email':u['email'],'profile':loads(u['profile'],profile_default())} if u else None,'inviteRequired':bool(INVITE),'dataEnabled':DATA_ENABLED,'hosted':HOSTED}
+    u=get_user(req);return {'user':{'email':u['email'],'profile':loads(u['profile'],profile_default())} if u else None,'inviteRequired':bool(INVITE),'dataEnabled':DATA_ENABLED,'hosted':HOSTED,'temporaryBeta':TEMPORARY_BETA}
 @app.post('/api/signup')
 def signup(payload:Credentials,req:Request):
     limit(req,'auth');email=payload.email.strip().lower()
